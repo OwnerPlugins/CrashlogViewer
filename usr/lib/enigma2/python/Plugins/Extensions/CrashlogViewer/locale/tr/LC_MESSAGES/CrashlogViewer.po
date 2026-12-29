@@ -86,7 +86,7 @@ msgid "View"
 msgstr "Görüntüle"
 
 msgid "View Crashlog file: %s"
-msgstr "Crashlog dosyalarını görüntüleyin ve kaldırın"
+msgstr ""
 
 msgid "View | Remove Crashlog files"
 msgstr "Crashlog dosyalarını görüntüleyin ve kaldırın"

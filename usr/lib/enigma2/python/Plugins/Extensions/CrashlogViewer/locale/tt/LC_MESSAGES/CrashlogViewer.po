@@ -23,7 +23,7 @@ msgid "Crashlog Viewer"
 msgstr "Crashlog Viewer"
 
 msgid "Deleted %d files"
-msgstr "% D файллары бетерелде"
+msgstr "%d файллары бетерелде"
 
 msgid "Error Only"
 msgstr "Хата гына"

@@ -1,8 +1,8 @@
 #!/bin/bash
 ## setup command=wget -q --no-check-certificate https://raw.githubusercontent.com/Belfagor2005/CrashlogViewer/main/installer.sh -O - | /bin/bash
 
-version='2.1'
-changelog='- Popup when a new version is available'
+version='2.2'
+changelog='- Fixed crash in some languages caused by broken translations'
 
 TMPPATH=/tmp/CrashlogViewer-install
 FILEPATH=/tmp/CrashlogViewer-main.tar.gz

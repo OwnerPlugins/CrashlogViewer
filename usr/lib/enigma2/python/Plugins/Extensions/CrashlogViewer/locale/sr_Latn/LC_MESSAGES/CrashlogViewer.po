@@ -23,16 +23,16 @@ msgid "Crashlog Viewer"
 msgstr "Црасхлог Виевер"
 
 msgid "Deleted %d files"
-msgstr "Избрисано је %д датотека"
+msgstr "Избрисано је %d датотека"
 
 msgid "Error Only"
 msgstr "Само грешка"
 
 msgid "Error opening file: %s"
-msgstr "Грешка при отварању датотеке: %с"
+msgstr "Грешка при отварању датотеке: %s"
 
 msgid "Error: %s"
-msgstr "Грешка: %с"
+msgstr "Грешка: %s"
 
 msgid "File already removed"
 msgstr "Фајл је већ уклоњен"
@@ -62,13 +62,13 @@ msgid "Remove All"
 msgstr "Уклони све"
 
 msgid "Removed: %s"
-msgstr "Уклоњено: %с"
+msgstr "Уклоњено: %s"
 
 msgid "View"
 msgstr "Виев"
 
 msgid "View Crashlog file: %s"
-msgstr "Погледајте Црасхлог датотеку: %с"
+msgstr "Погледајте Црасхлог датотеку: %s"
 
 msgid "View | Remove Crashlog files"
 msgstr "Погледај | Уклоните Црасхлог датотеке"
