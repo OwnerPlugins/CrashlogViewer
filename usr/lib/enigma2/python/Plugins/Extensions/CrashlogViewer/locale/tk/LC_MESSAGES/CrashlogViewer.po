@@ -23,7 +23,7 @@ msgid "Crashlog Viewer"
 msgstr "Crashlog Viewer"
 
 msgid "Deleted %d files"
-msgstr "% D faýllary öçürildi"
+msgstr "%d faýllary öçürildi"
 
 msgid "Error Only"
 msgstr "Diňe säwlik"

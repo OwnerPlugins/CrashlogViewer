@@ -23,7 +23,7 @@ msgid "Crashlog Viewer"
 msgstr "କ୍ରାସ୍ଲଗ୍ ଦର୍ଶକ |"
 
 msgid "Deleted %d files"
-msgstr "% D ଫାଇଲ୍ ଡିଲିଟ୍ ହୋଇଛି |"
+msgstr "%d ଫାଇଲ୍ ଡିଲିଟ୍ ହୋଇଛି |"
 
 msgid "Error Only"
 msgstr "କେବଳ ତ୍ରୁଟି |"

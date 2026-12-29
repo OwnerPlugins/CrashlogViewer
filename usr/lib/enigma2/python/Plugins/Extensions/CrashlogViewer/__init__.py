@@ -3,12 +3,13 @@
 from Components.Language import language
 from Tools.Directories import resolveFilename, SCOPE_PLUGINS
 import gettext
+from .safe_text import checked
 
 __author__ = "Lululla"
 __email__ = "ekekaz@gmail.com"
 __copyright__ = 'Copyright (c) 2024 Lululla'
 __license__ = "GPL-v2"
-__version__ = "2.1"
+__version__ = "2.2"
 
 PluginLanguageDomain = 'CrashlogViewer'
 PluginLanguagePath = 'Extensions/CrashlogViewer/locale'
@@ -25,7 +26,7 @@ def localeInit():
 def _(txt):
     translated = gettext.dgettext(PluginLanguageDomain, txt)
     if translated:
-        return translated
+        return checked(txt, translated)
     else:
         print(("[%s] fallback to default translation for %s" %
               (PluginLanguageDomain, txt)))
