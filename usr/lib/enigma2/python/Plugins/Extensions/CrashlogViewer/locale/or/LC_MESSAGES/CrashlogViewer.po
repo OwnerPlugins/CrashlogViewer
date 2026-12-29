@@ -29,10 +29,10 @@ msgid "Error Only"
 msgstr "କେବଳ ତ୍ରୁଟି |"
 
 msgid "Error opening file: %s"
-msgstr "ଫାଇଲ୍ ଖୋଲିବାରେ ତ୍ରୁଟି:% s"
+msgstr "ଫାଇଲ୍ ଖୋଲିବାରେ ତ୍ରୁଟି:%s"
 
 msgid "Error: %s"
-msgstr "ତ୍ରୁଟି:% s"
+msgstr "ତ୍ରୁଟି:%s"
 
 msgid "File already removed"
 msgstr "ଫାଇଲ୍ ପୂର୍ବରୁ ଅପସାରିତ ହୋଇଛି |"
@@ -62,13 +62,13 @@ msgid "Remove All"
 msgstr "ସମସ୍ତ ଅପସାରଣ କରନ୍ତୁ |"
 
 msgid "Removed: %s"
-msgstr "ଅପସାରିତ:% s"
+msgstr "ଅପସାରିତ:%s"
 
 msgid "View"
 msgstr "ଦର୍ଶନ କରନ୍ତୁ |"
 
 msgid "View Crashlog file: %s"
-msgstr "କ୍ରାଶଲଗ୍ ଫାଇଲ୍ ଦେଖନ୍ତୁ:% s |"
+msgstr "କ୍ରାଶଲଗ୍ ଫାଇଲ୍ ଦେଖନ୍ତୁ:%s |"
 
 msgid "View | Remove Crashlog files"
 msgstr "ଦେଖନ୍ତୁ | କ୍ରାସଲଗ୍ ଫାଇଲଗୁଡିକ ଅପସାରଣ କରନ୍ତୁ |"

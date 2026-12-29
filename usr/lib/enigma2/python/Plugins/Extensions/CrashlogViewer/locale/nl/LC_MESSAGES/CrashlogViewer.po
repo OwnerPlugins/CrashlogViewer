@@ -14,10 +14,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "Back"
-msgstr "Rug"
+msgstr "Terug"
 
 msgid "Close"
-msgstr "Dichtbij"
+msgstr "Sluiten"
 
 msgid "Crashlog Viewer"
 msgstr "Crashlog-viewer"
