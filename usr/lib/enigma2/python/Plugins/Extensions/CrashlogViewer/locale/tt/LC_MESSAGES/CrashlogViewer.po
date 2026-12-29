@@ -29,10 +29,10 @@ msgid "Error Only"
 msgstr "Хата гына"
 
 msgid "Error opening file: %s"
-msgstr "Файлны ачуда хата:% s"
+msgstr "Файлны ачуда хата:%s"
 
 msgid "Error: %s"
-msgstr "Хата:% s"
+msgstr "Хата:%s"
 
 msgid "File already removed"
 msgstr "Файл инде бетерелде"
@@ -62,13 +62,13 @@ msgid "Remove All"
 msgstr "Барысын да бетерегез"
 
 msgid "Removed: %s"
-msgstr "Чыгарылды:% s"
+msgstr "Чыгарылды:%s"
 
 msgid "View"
 msgstr "Карарга"
 
 msgid "View Crashlog file: %s"
-msgstr "Crashlog файлын карау:% s"
+msgstr "Crashlog файлын карау:%s"
 
 msgid "View | Remove Crashlog files"
 msgstr "Карарга | Crashlog файлларын бетерегез"

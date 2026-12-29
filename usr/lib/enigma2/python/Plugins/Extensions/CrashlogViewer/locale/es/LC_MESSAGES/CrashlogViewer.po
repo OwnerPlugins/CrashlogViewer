@@ -17,7 +17,7 @@ msgid "Back"
 msgstr "Atrás"
 
 msgid "Close"
-msgstr "Cerca"
+msgstr "Cerrar"
 
 msgid "Crashlog Viewer"
 msgstr "Visor de registros de fallos"

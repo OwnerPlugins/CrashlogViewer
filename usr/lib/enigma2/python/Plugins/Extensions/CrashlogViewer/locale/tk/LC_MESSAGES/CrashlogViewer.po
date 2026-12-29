@@ -29,10 +29,10 @@ msgid "Error Only"
 msgstr "Diňe säwlik"
 
 msgid "Error opening file: %s"
-msgstr "Faýly açmakda säwlik:% s"
+msgstr "Faýly açmakda säwlik:%s"
 
 msgid "Error: %s"
-msgstr "Roralňyşlyk:% s"
+msgstr "Roralňyşlyk:%s"
 
 msgid "File already removed"
 msgstr "Faýl eýýäm aýryldy"
@@ -62,13 +62,13 @@ msgid "Remove All"
 msgstr "Hemmesini aýyryň"
 
 msgid "Removed: %s"
-msgstr "Aýyryldy:% s"
+msgstr "Aýyryldy:%s"
 
 msgid "View"
 msgstr "Gör"
 
 msgid "View Crashlog file: %s"
-msgstr "“Crashlog” faýlyny görüň:% s"
+msgstr "“Crashlog” faýlyny görüň:%s"
 
 msgid "View | Remove Crashlog files"
 msgstr "Gör | Crashlog faýllaryny aýyryň"

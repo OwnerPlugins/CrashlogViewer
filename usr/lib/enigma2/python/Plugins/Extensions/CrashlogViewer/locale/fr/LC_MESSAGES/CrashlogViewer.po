@@ -14,7 +14,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "Back"
-msgstr "Dos"
+msgstr "Retour"
 
 msgid "Close"
 msgstr "Fermer"

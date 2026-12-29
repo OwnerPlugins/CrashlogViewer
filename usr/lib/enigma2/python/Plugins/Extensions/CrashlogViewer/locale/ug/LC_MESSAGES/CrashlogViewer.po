@@ -29,10 +29,10 @@ msgid "Error Only"
 msgstr "پەقەت خاتالىق"
 
 msgid "Error opening file: %s"
-msgstr "ھۆججەت ئېچىشتا خاتالىق:% s"
+msgstr "ھۆججەت ئېچىشتا خاتالىق:%s"
 
 msgid "Error: %s"
-msgstr "خاتالىق:% s"
+msgstr "خاتالىق:%s"
 
 msgid "File already removed"
 msgstr "ھۆججەت ئۆچۈرۈلدى"
@@ -62,13 +62,13 @@ msgid "Remove All"
 msgstr "ھەممىنى ئۆچۈرۈڭ"
 
 msgid "Removed: %s"
-msgstr "چىقىرىۋېتىلدى:% s"
+msgstr "چىقىرىۋېتىلدى:%s"
 
 msgid "View"
 msgstr "كۆرۈش"
 
 msgid "View Crashlog file: %s"
-msgstr "Crashlog ھۆججىتىنى كۆرۈش:% s"
+msgstr "Crashlog ھۆججىتىنى كۆرۈش:%s"
 
 msgid "View | Remove Crashlog files"
 msgstr "كۆرۈش | Crashlog ھۆججىتىنى ئۆچۈرۈڭ"
