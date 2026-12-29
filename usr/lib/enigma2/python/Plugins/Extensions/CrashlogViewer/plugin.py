@@ -18,6 +18,7 @@ from Tools.Directories import SCOPE_PLUGINS, resolveFilename
 from Tools.LoadPixmap import LoadPixmap
 
 from . import _, __version__ as version
+from .updater import UpdateNotifier
 
 
 def isMountReadonly(mnt):
@@ -220,6 +221,7 @@ class CrashLogScreen(Screen):
         self.list = []
         self["menu"] = List(self.list)
         self.refresh_menu()
+        self.onLayoutFinish.append(UpdateNotifier(self).start)
 
     def refresh_menu(self):
         """Build the list of crash logs using find_log_files() and os.stat."""

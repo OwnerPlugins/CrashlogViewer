@@ -1,5 +1,5 @@
 Package: enigma2-plugin-extensions-crashlogviewer
-Version: 2.0
+Version: 2.1
 Description: Plugin to view Enigma2 crashlogs directly on the receiver
 Architecture: all
 Section: extra
