@@ -44,7 +44,7 @@ msgid "File already removed"
 msgstr "File già rimosso"
 
 msgid "Full Log"
-msgstr "Log Comleto"
+msgstr "Log completo"
 
 msgid "Modifier"
 msgstr "Modificatore"
@@ -90,3 +90,120 @@ msgstr "Visualizza File Crashlog: %s"
 
 msgid "View | Remove Crashlog files"
 msgstr "Visualizza | rimuovi File Crashlog"
+
+msgid "All the logs"
+msgstr "Tutti i log"
+
+msgid "Ask before removing"
+msgstr "Chiedi prima di rimuovere"
+
+msgid "Cancel"
+msgstr "Annulla"
+
+msgid "Files to show"
+msgstr "File da mostrare"
+
+msgid "Folder"
+msgstr "Cartella"
+
+msgid "Info"
+msgstr "Info"
+
+msgid "Install now?"
+msgstr "Installare adesso?"
+
+msgid "Large"
+msgstr "Grande"
+
+msgid "Large window"
+msgstr "Finestra grande"
+
+msgid "Largest first"
+msgstr "Prima i più grandi"
+
+msgid "Logs in the list"
+msgstr "Log nell'elenco"
+
+msgid "Look"
+msgstr "Aspetto"
+
+msgid "Look for updates when it opens"
+msgstr "Cerca aggiornamenti all'apertura"
+
+msgid "Looking for updates..."
+msgstr "Cerco aggiornamenti..."
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "New version %s available (installed: %s)."
+msgstr "Nuova versione %s disponibile (installata: %s)."
+
+msgid "Newest first"
+msgstr "Prima i più recenti"
+
+msgid "Normal"
+msgstr "Normale"
+
+msgid "OK: view    MENU: settings    INFO"
+msgstr "OK: mostra    MENU: impostazioni    INFO"
+
+msgid "Oldest first"
+msgstr "Prima i più vecchi"
+
+msgid "Only crash logs"
+msgstr "Solo i crash log"
+
+msgid "Order"
+msgstr "Ordine"
+
+msgid "Remove all the %d files of the list?"
+msgstr "Rimuovere tutti i %d file dell'elenco?"
+
+msgid "Remove this file?"
+msgstr "Rimuovere questo file?"
+
+msgid "Save"
+msgstr "Salva"
+
+msgid "Settings"
+msgstr "Impostazioni"
+
+msgid "Small"
+msgstr "Piccolo"
+
+msgid "Text size of the lists"
+msgstr "Caratteri degli elenchi"
+
+msgid "Text size of the log"
+msgstr "Caratteri del log"
+
+msgid "Update"
+msgstr "Aggiorna"
+
+msgid "Update check failed:\n%s"
+msgstr "Controllo aggiornamenti non riuscito:\n%s"
+
+msgid "Update failed:\n%s"
+msgstr "Aggiornamento non riuscito:\n%s"
+
+msgid "Updated to version %s.\nRestart GUI now?"
+msgstr "Aggiornato alla versione %s.\nRiavviare la GUI adesso?"
+
+msgid "Very large"
+msgstr "Molto grande"
+
+msgid "Very small"
+msgstr "Molto piccolo"
+
+msgid "Window"
+msgstr "Finestra"
+
+msgid "You already have the latest version (%s)."
+msgstr "Hai già l'ultima versione (%s)."
+
+msgid "left / right: change"
+msgstr "sinistra / destra: cambia"
+
+msgid "up / down: page"
+msgstr "su / giù: pagina"
