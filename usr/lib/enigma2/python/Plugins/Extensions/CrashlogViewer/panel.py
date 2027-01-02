@@ -86,30 +86,41 @@ def listArea(kind):
 def buildSkin(kind):
     """kind: list, config, text"""
     width, height = geometry(kind)
-    out = ['<screen name="CrashlogViewer" title="Crashlog Viewer" position="center,center" size="%d,%d">' % (
-        S(width), S(height))]
+    out = [
+        '<screen name="CrashlogViewer" title="Crashlog Viewer" position="center,center" size="%d,%d">' %
+        (S(width), S(height))]
     if kind == "text":
         area = box(20, 15, width - 40, height - 145)
         size = S(int(cfg.log.value))
-        out.append('<widget name="text" %s font="Console;%d" zPosition="2"/>' % (
-            area, size))
-        out.append('<widget name="text2" %s font="Console;%d" foregroundColor="%s" zPosition="2"/>' % (
-            area, size, ERROR))
+        out.append(
+            '<widget name="text" %s font="Console;%d" zPosition="2"/>' %
+            (area, size))
+        out.append(
+            '<widget name="text2" %s font="Console;%d" foregroundColor="%s" zPosition="2"/>' %
+            (area, size, ERROR))
     else:
         w, h, row = listArea(kind)
         extra = ""
         if kind == "config":
             extra = 'itemHeight="%d" font="Regular;%d" ' % (row, S(25))
-            out.append('<widget name="HelpWindow" %s zPosition="1" transparent="1" alphatest="on"/>' %
-                       box(60, 640, 2, 2))
-        out.append('<widget name="%s" position="%d,%d" size="%d,%d" %sscrollbarMode="showOnDemand" zPosition="2"/>' % (
-            kind, S(30), S(15), w, h, extra))
+            out.append(
+                '<widget name="HelpWindow" %s zPosition="1" transparent="1" alphatest="on"/>' %
+                box(
+                    60,
+                    640,
+                    2,
+                    2))
+        out.append(
+            '<widget name="%s" position="%d,%d" size="%d,%d" %sscrollbarMode="showOnDemand" zPosition="2"/>' %
+            (kind, S(30), S(15), w, h, extra))
     out.append(source("hint", box(30, height - 125, width - 60, 36), 22))
     step = min((width - 60 + 16) // 4, 340)
     left = (width - (step * 4 - 16)) // 2
     for i, (name, c) in enumerate(KEYS):
-        out.append('<widget name="bar_%s" %s backgroundColor="%s" zPosition="2"/>' % (
-            name, box(left + i * step, height - 72, step - 16, 4), c))
+        out.append(
+            '<widget name="bar_%s" %s backgroundColor="%s" zPosition="2"/>' %
+            (name, box(
+                left + i * step, height - 72, step - 16, 4), c))
         out.append(source("key_" + name, box(
             left + i * step, height - 62, step - 16, 44), 25))
     out.append("</screen>")
