@@ -1,8 +1,8 @@
 #!/bin/bash
 ## setup command=wget -q --no-check-certificate https://raw.githubusercontent.com/Belfagor2005/CrashlogViewer/main/installer.sh -O - | /bin/bash
 
-version='2.2'
-changelog='- Fixed crash in some languages caused by broken translations'
+version='2.3'
+changelog='- One skin for every resolution, normal text size in WQHD\n- MENU: text size, window, order, files to show\n- Question before removing files'
 
 TMPPATH=/tmp/CrashlogViewer-install
 FILEPATH=/tmp/CrashlogViewer-main.tar.gz

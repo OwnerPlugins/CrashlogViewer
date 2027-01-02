@@ -1,8 +1,8 @@
-<h1 align="center">🗑️ Crashlog Viewer for Enigma2 Image</h
-[![Version](https://img.shields.io/badge/Version-2.2-blue.svg)](https://github.com/Belfagor2005/CrashlogViewer)
+<h1 align="center">🗑️ Crashlog Viewer for Enigma2 Image</h1>
+
+[![Version](https://img.shields.io/badge/Version-2.3-blue.svg)](https://github.com/Belfagor2005/CrashlogViewer)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Python package](https://github.com/Belfagor2005/CrashlogViewer/actions/workflows/pylint.yml/badge.svg)](https://github.com/Belfagor2005/CrashlogViewer/actions/workflows/pylint.yml) 
-1>
+[![Python package](https://github.com/Belfagor2005/CrashlogViewer/actions/workflows/pylint.yml/badge.svg)](https://github.com/Belfagor2005/CrashlogViewer/actions/workflows/pylint.yml)
 
 <p align="center">
   <a href="https://github.com/Belfagor2005">
@@ -23,13 +23,21 @@
 
 ![CrashlogViewer](https://github.com/Belfagor2005/CrashlogViewer/blob/main/usr/lib/enigma2/python/Plugins/Extensions/CrashlogViewer/crash.png?raw=true)
 
-![Screen CrashlogViewer](https://github.com/Belfagor2005/CrashlogViewer/blob/main/screen/screenshot.png?raw=true)
+| Main screen | Large window |
+|---|---|
+| ![Main screen](screen/01_main.png) | ![Large window](screen/02_large_window.png) |
+| **Settings** | **Full log** |
+| ![Settings](screen/03_settings.png) | ![Full log](screen/04_log.png) |
+| **Error only** | **Info** |
+| ![Error only](screen/05_error_only.png) | ![Info](screen/06_info.png) |
+
+Previews: frame, title and colours are those of the skin of your image.
 
 ---
 
 ## 📄 Description
 
-**CrashLogViewer** is an Enigma2 plugin designed to easily browse, view, and manage system crash log files. It supports multiple screen resolutions (2560x1440, 1920x1080, and lower) with an adaptive, user-friendly interface optimized for remote control navigation.
+**CrashLogViewer** is an Enigma2 plugin designed to easily browse, view, and manage system crash log files. One skin fits every resolution (1280x720, 1920x1080, 2560x1440): frame, title and colours come from the skin of the image.
 
 ---
 
@@ -37,15 +45,18 @@
 
 * 📁 **Automatic scan** for crash log files in typical system directories.
 * 📊 Displays **file name, size, and creation date** for each log.
-* 📺 Adaptive UI layout for **multiple screen resolutions**.
+* 📺 One skin for **every resolution**, with normal or large window.
+* 🔠 **Text size** of the lists and of the log to choose.
+* ↕️ Order by date, size or name; all the logs or only the crash logs.
 * 🎮 Remote control support with **color-coded actions**:
 
   * 🔴 Red: Exit plugin
   * 🟢 Green: View selected log
   * 🟡 Yellow: Delete selected log
   * 🔵 Blue: Delete all logs
-  * ℹ️ Info: Show additional info
-* 🗑️ Confirmations before deleting logs to avoid accidental loss.
+  * ☰ Menu: Settings
+  * ℹ️ Info: Show additional info, green looks for updates
+* 🗑️ Question before deleting logs, it can be switched off.
 * 🖥️ Internal log viewer integrated.
 
 ---
@@ -72,16 +83,16 @@
 * Press **Yellow** to delete the selected log (with confirmation).
 * Press **Blue** to delete all logs (with confirmation).
 * Press **Red** to exit.
+* Press **Menu** for the settings.
 * Press **Info** for more information about the plugin.
 
 ---
 
 ## 🛠️ Code Structure
 
-* `CrashLogScreen` — Main UI and logic class managing scanning, listing, and user commands.
-* Adaptive skin XML layouts tailored for screen resolutions.
-* Uses Enigma2 widgets like `List`, `StaticText`, `ActionMap` for UI controls.
-* File operations performed via Linux shell commands and Python's `os` and `stat` modules.
+* `plugin.py` — list, log, info and settings screens.
+* `panel.py` — the skin for every resolution, the list and the options.
+* `updater.py` — popup for new versions and online update.
 
 ---
 
@@ -95,16 +106,16 @@
 
 ## ⚠️ Notes
 
-* The plugin depends on shell commands (`ls`) to list files and get metadata.
+* With "All the logs" the list also holds every `.log` file in `/tmp`, also of other programs: choose "Only crash logs" in the settings to leave them out.
 * Ensure the plugin has the correct permissions to read and delete log files.
 * Intended for Enigma2 satellite receivers; functionality outside this environment is not guaranteed.
 
 ---
 
-If you want, I can also help prepare:
+## 📝 Changelog
 
-* A detailed markdown with screenshots.
-* Packaging instructions.
-* Translation support.
-
-Just let me know!
+**2.3**
+* One skin for every resolution, text no longer huge in WQHD.
+* Settings in the MENU key: window, text size, order, files to show, question before removing, update check.
+* Yellow and blue ask before removing files.
+* "Error only" uses the whole window.

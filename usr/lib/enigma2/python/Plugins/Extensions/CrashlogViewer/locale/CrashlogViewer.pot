@@ -79,3 +79,120 @@ msgstr ""
 
 msgid "View | Remove Crashlog files"
 msgstr ""
+
+msgid "All the logs"
+msgstr ""
+
+msgid "Ask before removing"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Files to show"
+msgstr ""
+
+msgid "Folder"
+msgstr ""
+
+msgid "Info"
+msgstr ""
+
+msgid "Install now?"
+msgstr ""
+
+msgid "Large"
+msgstr ""
+
+msgid "Large window"
+msgstr ""
+
+msgid "Largest first"
+msgstr ""
+
+msgid "Logs in the list"
+msgstr ""
+
+msgid "Look"
+msgstr ""
+
+msgid "Look for updates when it opens"
+msgstr ""
+
+msgid "Looking for updates..."
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "New version %s available (installed: %s)."
+msgstr ""
+
+msgid "Newest first"
+msgstr ""
+
+msgid "Normal"
+msgstr ""
+
+msgid "OK: view    MENU: settings    INFO"
+msgstr ""
+
+msgid "Oldest first"
+msgstr ""
+
+msgid "Only crash logs"
+msgstr ""
+
+msgid "Order"
+msgstr ""
+
+msgid "Remove all the %d files of the list?"
+msgstr ""
+
+msgid "Remove this file?"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Small"
+msgstr ""
+
+msgid "Text size of the lists"
+msgstr ""
+
+msgid "Text size of the log"
+msgstr ""
+
+msgid "Update"
+msgstr ""
+
+msgid "Update check failed:\n%s"
+msgstr ""
+
+msgid "Update failed:\n%s"
+msgstr ""
+
+msgid "Updated to version %s.\nRestart GUI now?"
+msgstr ""
+
+msgid "Very large"
+msgstr ""
+
+msgid "Very small"
+msgstr ""
+
+msgid "Window"
+msgstr ""
+
+msgid "You already have the latest version (%s)."
+msgstr ""
+
+msgid "left / right: change"
+msgstr ""
+
+msgid "up / down: page"
+msgstr ""

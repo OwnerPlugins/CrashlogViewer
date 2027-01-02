@@ -6,19 +6,18 @@ import os
 import time
 from os.path import exists, isfile, basename
 
-from enigma import getDesktop, eTimer
-from Components.config import config
+from Components.config import config, configfile
 from Components.ActionMap import ActionMap
+from Components.ConfigList import ConfigListScreen
+from Components.Pixmap import Pixmap
 from Components.ScrollLabel import ScrollLabel
-from Components.Sources.List import List
-from Components.Sources.StaticText import StaticText
 from Plugins.Plugin import PluginDescriptor
+from Screens.MessageBox import MessageBox
 from Screens.Screen import Screen
-from Tools.Directories import SCOPE_PLUGINS, resolveFilename
-from Tools.LoadPixmap import LoadPixmap
 
 from . import _, __version__ as version
-from .updater import UpdateNotifier
+from .panel import Panel, buildSkin, cfg
+from .updater import UpdateNotifier, settings as updateSettings
 
 
 def isMountReadonly(mnt):
@@ -112,423 +111,283 @@ def find_log_files():
     return log_files
 
 
-class CrashLogScreen(Screen):
-    sz_w = getDesktop(0).size().width()
-    if sz_w == 2560:
-        skin = """
-        <screen name="crashlogscreen" position="center,center" size="2560,1440" title="View or Remove Crashlog files">
-        <widget source="Redkey" render="Label" position="120,1280" size="460,80" zPosition="11" font="Regular; 52" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <widget source="Greenkey" render="Label" position="590,1280" size="460,80" zPosition="11" font="Regular; 52" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <widget source="Yellowkey" render="Label" position="1060,1280" size="460,80" zPosition="11" font="Regular; 52" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <widget source="Bluekey" render="Label" position="1530,1280" size="460,80" zPosition="11" font="Regular; 52" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <eLabel backgroundColor="#00ff0000" position="120,1360" size="460,10" zPosition="12" />
-        <eLabel backgroundColor="#0000ff00" position="590,1360" size="460,10" zPosition="12" />
-        <eLabel backgroundColor="#00ffff00" position="1060,1360" size="460,10" zPosition="12" />
-        <eLabel backgroundColor="#000000ff" position="1530,1360" size="460,10" zPosition="12" />
-        <eLabel name="" position="2020,1275" size="380,100" backgroundColor="#003e4b53" halign="center" valign="center" transparent="0" cornerRadius="26" font="Regular; 30" zPosition="1" text="INFO" />
-        <widget source="menu" render="Listbox" position="160,140" size="2240,1100" scrollbarMode="showOnDemand">
-        <convert type="TemplatedMultiContent">
-        {"template": [
-            MultiContentEntryText(pos = (160, 8), size = (1160, 74), font=0, flags = RT_HALIGN_LEFT | RT_VALIGN_CENTER, text = 0),
-            MultiContentEntryText(pos = (160, 88), size = (1160, 60), font=1, flags = RT_HALIGN_LEFT | RT_VALIGN_CENTER, text = 1),
-            MultiContentEntryPixmapAlphaTest(pos = (10, 56), size = (82, 64), png = 2),
-                ],
-        "fonts": [gFont("Regular", 68),gFont("Regular", 56)],
-        "itemHeight": 160
-        }
-                </convert>
-            </widget>
-        </screen>
-        """
-    elif sz_w == 1920:
-        skin = """
-        <screen name="crashlogscreen" position="center,center" size="1920,1080" title="View or Remove Crashlog files">
-        <widget source="Redkey" render="Label" position="90,960" size="345,60" zPosition="11" font="Regular; 40" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <widget source="Greenkey" render="Label" position="445,960" size="345,60" zPosition="11" font="Regular; 40" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <widget source="Yellowkey" render="Label" position="800,960" size="345,60" zPosition="11" font="Regular; 40" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <widget source="Bluekey" render="Label" position="1155,960" size="345,60" zPosition="11" font="Regular; 40" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <eLabel backgroundColor="#00ff0000" position="90,1020" size="345,8" zPosition="12" />
-        <eLabel backgroundColor="#0000ff00" position="445,1020" size="345,8" zPosition="12" />
-        <eLabel backgroundColor="#00ffff00" position="800,1020" size="345,8" zPosition="12" />
-        <eLabel backgroundColor="#000000ff" position="1155,1020" size="345,8" zPosition="12" />
-        <eLabel name="" position="1520,955" size="260,75" backgroundColor="#003e4b53" halign="center" valign="center" transparent="0" cornerRadius="26" font="Regular; 24" zPosition="1" text="INFO" />
-        <widget source="menu" render="Listbox" position="120,105" size="1680,825" scrollbarMode="showOnDemand">
-        <convert type="TemplatedMultiContent">
-        {"template": [
-            MultiContentEntryText(pos = (120, 6), size = (870, 56), font=0, flags = RT_HALIGN_LEFT | RT_VALIGN_CENTER, text = 0),
-            MultiContentEntryText(pos = (120, 66), size = (870, 46), font=1, flags = RT_HALIGN_LEFT | RT_VALIGN_CENTER, text = 1),
-            MultiContentEntryPixmapAlphaTest(pos = (8, 42), size = (60, 48), png = 2),
-                ],
-        "fonts": [gFont("Regular", 50),gFont("Regular", 40)],
-        "itemHeight": 120
-        }
-                </convert>
-            </widget>
-        </screen>
-        """
+def sizeText(size):
+    if size < 1024:
+        return "%d B" % size
+    if size < 1024 * 1024:
+        return "%.1f KB" % (size / 1024.0)
+    return "%.1f MB" % (size / (1024.0 * 1024))
+
+
+def listLogs():
+    """[(path, size, time)] of the logs to show, in the chosen order"""
+    logs = []
+    for path in find_log_files():
+        if cfg.show.value == "crash" and "crash" not in basename(path).lower():
+            continue
+        try:
+            st = os.stat(path)
+            logs.append((path, st.st_size, st.st_mtime))
+        except OSError as e:
+            print("Error reading %s: %s" % (path, e))
+    if cfg.sort.value == "name":
+        logs.sort(key=lambda x: basename(x[0]).lower())
+    elif cfg.sort.value == "size":
+        logs.sort(key=lambda x: x[1], reverse=True)
     else:
-        skin = """
-        <screen name="crashlogscreen" position="center,center" size="1280,720" title="View or Remove Crashlog files">
-        <widget source="Redkey" render="Label" position="60,640" size="230,40" zPosition="11" font="Regular; 26" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <widget source="Greenkey" render="Label" position="300,640" size="230,40" zPosition="11" font="Regular; 26" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <widget source="Yellowkey" render="Label" position="540,640" size="230,40" zPosition="11" font="Regular; 26" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <widget source="Bluekey" render="Label" position="780,640" size="230,40" zPosition="11" font="Regular; 26" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <eLabel backgroundColor="#00ff0000" position="60,680" size="230,6" zPosition="12" />
-        <eLabel backgroundColor="#0000ff00" position="300,680" size="230,6" zPosition="12" />
-        <eLabel backgroundColor="#00ffff00" position="540,680" size="230,6" zPosition="12" />
-        <eLabel backgroundColor="#000000ff" position="780,680" size="230,6" zPosition="12" />
-        <eLabel name="" position="1025,640" size="180,48" backgroundColor="#003e4b53" halign="center" valign="center" transparent="0" cornerRadius="26" font="Regular; 17" zPosition="1" text="INFO" />
-        <widget source="menu" render="Listbox" position="80,70" size="1120,550" scrollbarMode="showOnDemand">
-        <convert type="TemplatedMultiContent">
-        {"template": [
-            MultiContentEntryText(pos = (80, 4), size = (580, 36), font=0, flags = RT_HALIGN_LEFT | RT_VALIGN_CENTER, text = 0),
-            MultiContentEntryText(pos = (80, 44), size = (580, 30), font=1, flags = RT_HALIGN_LEFT | RT_VALIGN_CENTER, text = 1),
-            MultiContentEntryPixmapAlphaTest(pos = (5, 28), size = (40, 32), png = 2),
-                ],
-        "fonts": [gFont("Regular", 34),gFont("Regular", 28)],
-        "itemHeight": 80
-        }
-                </convert>
-            </widget>
-        </screen>
-        """
+        logs.sort(key=lambda x: x[2], reverse=cfg.sort.value == "new")
+    return logs
+
+
+class CrashLogScreen(Panel, Screen):
 
     def __init__(self, session):
-        self.session = session
+        self.skin = buildSkin(self.KIND)
         Screen.__init__(self, session)
-        self["shortcuts"] = ActionMap(
-            ["ShortcutActions", "WizardActions", "EPGSelectActions"],
-            {
-                "ok": self.ok,
-                "cancel": self.exit,
-                "back": self.exit,
-                "red": self.exit,
-                "green": self.ok,
-                "yellow": self.yellow_key,
-                "blue": self.blue_key,
-                "info": self.info_key,
-                "up": self.page_up,
-                "down": self.page_down,
-            }
-        )
-        self["Redkey"] = StaticText(_("Close"))
-        self["Greenkey"] = StaticText(_("View"))
-        self["Yellowkey"] = StaticText(_("Remove"))
-        self["Bluekey"] = StaticText(_("Remove All"))
-
-        self.in_info_mode = False
-        self.timer = None
-        self.list = []
-        self["menu"] = List(self.list)
-        self.refresh_menu()
+        self.session = session
+        self.setupPanel(_("Crashlog Viewer"))
+        actions = self.colorActions()
+        actions.update({
+            "ok": self.ok,
+            "cancel": self.close,
+            "menu": self.openSettings,
+            "info": self.openInfo,
+            "showEventInfo": self.openInfo,
+        })
+        self["actions"] = ActionMap(
+            ["OkCancelActions", "ColorActions", "MenuActions",
+             "EPGSelectActions", "ChannelSelectEPGActions"], actions, -1)
+        self.logs = []
+        self.onLayoutFinish.append(self.start)
         self.onLayoutFinish.append(UpdateNotifier(self).start)
 
-    def refresh_menu(self):
-        """Build the list of crash logs using find_log_files() and os.stat."""
-        self.list = []
-        log_files = find_log_files()
+    def start(self):
+        self.setKeys(
+            (_("Close"), self.close), (_("View"), self.ok),
+            (_("Remove"), self.remove), (_("Remove All"), self.removeAll))
+        self.setHint(_("OK: view    MENU: settings    INFO"))
+        self.refresh()
 
-        # Choose icon based on screen width
-        sz_w = getDesktop(0).size().width()
-        if sz_w == 2560:
-            icon = LoadPixmap(
-                cached=True,
-                path=resolveFilename(
-                    SCOPE_PLUGINS,
-                    "Extensions/CrashlogViewer/images/crashminiwq.png"))
-        elif sz_w == 1920:
-            icon = LoadPixmap(
-                cached=True,
-                path=resolveFilename(
-                    SCOPE_PLUGINS,
-                    "Extensions/CrashlogViewer/images/crashmini.png"))
+    def refresh(self, *unused):
+        """Build the list of the logs, the cursor stays where it was"""
+        index = self["list"].getSelectionIndex() if self.logs else 0
+        self.logs = listLogs()
+        self["list"].setRows([{
+            "t": basename(path),
+            "s": "%s: %s - %s: %s" % (
+                _("Size"), sizeText(size), _("Date"),
+                time.strftime("%Y-%m-%d %H:%M", time.localtime(mtime))),
+            "icon": True,
+            "path": path} for path, size, mtime in self.logs], index)
+        if self.logs:
+            self.setTitle("%s - %d (%s)" % (
+                _("Crashlog Viewer"), len(self.logs),
+                sizeText(sum(x[1] for x in self.logs))))
         else:
-            icon = LoadPixmap(
-                cached=True,
-                path=resolveFilename(
-                    SCOPE_PLUGINS,
-                    "Extensions/CrashlogViewer/images/crashmini1.png"))
+            self.setTitle("%s - %s" % (
+                _("Crashlog Viewer"), _("No crash logs found")))
 
-        for path in log_files:
-            try:
-                st = os.stat(path)
-                size_bytes = st.st_size
-                if size_bytes < 1024:
-                    size_str = f"{size_bytes} B"
-                elif size_bytes < 1024 * 1024:
-                    size_str = f"{size_bytes / 1024:.1f} KB"
-                else:
-                    size_str = f"{size_bytes / (1024 * 1024):.1f} MB"
-
-                mtime = st.st_mtime
-                date_str = time.strftime(
-                    "%Y-%m-%d %H:%M", time.localtime(mtime))
-
-                display_tuple = (
-                    basename(path),
-                    f"{_('Size')}: {size_str} - {_('Date')}: {date_str}",
-                    icon,
-                    path)
-                self.list.append(display_tuple)
-            except Exception as e:
-                print(f"Error reading {path}: {e}")
-
-        self["menu"].setList(self.list)
+    def current(self):
+        row = self["list"].row()
+        if not row:
+            self.toast(_("No file selected"))
+            return None
+        return row["path"]
 
     def ok(self):
-        if self.in_info_mode:
-            self.exit_info_mode()
+        path = self.current()
+        if path:
+            self.session.openWithCallback(self.refresh, CrashLogView, path)
+
+    def ask(self, text, function):
+        if not cfg.confirm.value:
+            function()
             return
-        item = self["menu"].getCurrent()
-        if not item or len(item) < 4:
-            self.show_temp_message(_("No file selected"), 1500)
-            return
-        file_path = str(item[3])
+
+        def answered(answer=False):
+            if answer:
+                function()
         self.session.openWithCallback(
-            self.refresh_menu, CrashLogView, file_path)
+            answered, MessageBox, text, MessageBox.TYPE_YESNO, default=False)
 
-    def page_up(self):
-        if self.in_info_mode:
-            return
-        idx = self["menu"].getIndex()
-        if idx > 0:
-            self["menu"].setIndex(idx - 1)
+    def remove(self):
+        path = self.current()
+        if path:
+            self.ask(_("Remove this file?") + "\n\n" + path,
+                     lambda: self.removeFile(path))
 
-    def page_down(self):
-        if self.in_info_mode:
-            return
-        idx = self["menu"].getIndex()
-        if idx < len(self.list) - 1:
-            self["menu"].setIndex(idx + 1)
-
-    def yellow_key(self):
-        if self.in_info_mode:
-            return
-        item = self["menu"].getCurrent()
-        if not item or len(item) < 4:
-            self.show_temp_message(_("No file selected"), 1500)
-            return
-        file_path = str(item[3])
-        if not exists(file_path):
-            self.show_temp_message(_("File already removed"), 1500)
-            self.refresh_menu()
-            return
+    def removeFile(self, path):
         try:
-            os.remove(file_path)
-            original_title = self.getTitle()
-            self.setTitle(_("Removed: %s") % basename(file_path))
-            self.refresh_menu()
-            self._restore_title_after(1500, original_title)
-        except Exception as e:
-            original_title = self.getTitle()
-            self.setTitle(_("Error: %s") % str(e))
-            self._restore_title_after(2000, original_title)
+            if exists(path):
+                os.remove(path)
+                self.toast(_("Removed: %s") % basename(path))
+            else:
+                self.toast(_("File already removed"))
+        except OSError as e:
+            self.toast(_("Error: %s") % str(e), 6)
+        self.refresh()
 
-    def blue_key(self):
-        if self.in_info_mode:
+    def removeAll(self):
+        if not self.logs:
+            self.toast(_("No crash logs found"))
             return
-        log_files = find_log_files()
-        if not log_files:
-            self.show_temp_message(_("No crash logs found"), 2000)
-            return
+        # exactly the files in the list, not the ones written meanwhile
+        paths = [x[0] for x in self.logs]
+        self.ask(_("Remove all the %d files of the list?") % len(paths),
+                 lambda: self.removeFiles(paths))
+
+    def removeFiles(self, paths):
         deleted = 0
-        for path in log_files:
+        for path in paths:
             try:
-                if exists(path):
-                    os.remove(path)
-                    deleted += 1
-            except Exception:
-                pass
-        original_title = self.getTitle()
-        if deleted > 0:
-            self.setTitle(_("Deleted %d files") % deleted)
+                os.remove(path)
+                deleted += 1
+            except OSError as e:
+                print("Error removing %s: %s" % (path, e))
+        self.toast(_("Deleted %d files") % deleted if deleted
+                   else _("No files deleted"))
+        self.refresh()
+
+    def openInfo(self):
+        self.session.open(CrashLogInfo, len(self.logs))
+
+    def openSettings(self):
+        self.session.openWithCallback(self.settingsClosed, CrashLogSettings)
+
+    def settingsClosed(self, redraw=False):
+        if redraw:
+            self.close(True)        # main() opens it again with the new look
         else:
-            self.setTitle(_("No files deleted"))
-        self.refresh_menu()
-        self._restore_title_after(1500, original_title)
+            self.refresh()
 
-    def show_temp_message(self, message, duration):
-        if self.in_info_mode:
-            return
-        original = self.getTitle()
-        self.setTitle(message)
-        self._restore_title_after(duration, original)
 
-    def _restore_title_after(self, ms, original_title):
-        if self.timer and self.timer.isActive():
-            self.timer.stop()
-        self.timer = eTimer()
-        self.timer.callback.append(
-            lambda: self._set_title_safe(original_title))
-        self.timer.start(ms, True)
+class CrashLogInfo(Panel, Screen):
 
-    def _set_title_safe(self, title):
-        if self and hasattr(self, 'setTitle'):
-            self.setTitle(title)
+    def __init__(self, session, count):
+        self.skin = buildSkin(self.KIND)
+        Screen.__init__(self, session)
+        self.session = session
+        self.setupPanel(_("Crashlog Viewer") + " - " + _("Info"))
+        self.count = count
+        self.updater = UpdateNotifier(self)
+        actions = self.colorActions()
+        actions.update({"ok": self.close, "cancel": self.close})
+        self["actions"] = ActionMap(
+            ["OkCancelActions", "ColorActions"], actions, -1)
+        self.onLayoutFinish.append(self.start)
 
-    def info_key(self):
-        if self.in_info_mode:
-            return
-        self.in_info_mode = True
+    def start(self):
+        self.setKeys((_("Back"), self.close), (_("Update"), self.update))
+        self.setHint(_("Press OK or RED to return"))
+        self["list"].setRows([{"t": t, "v": v} for t, v in (
+            (_("Version"), version),
+            (_("Developer"), "2boom"),
+            (_("Modifier"), "Evg77734"),
+            (_("Update from"), "Lululla"),
+            (_("Folder"), get_log_path()),
+            (_("Logs in the list"), str(self.count)))])
 
-        # Store original list and button texts
-        self.original_list = self.list.copy()
-        self.original_red = self["Redkey"].getText()
-        self.original_green = self["Greenkey"].getText()
-        self.original_yellow = self["Yellowkey"].getText()
-        self.original_blue = self["Bluekey"].getText()
+    def update(self):
+        self.toast(_("Looking for updates..."))
+        self.updater.check()
 
-        info_items = [
-            ("=" * 50, "", None, ""),
-            ("CRASHLOG VIEWER - INFO", "", None, ""),
-            ("=" * 50, "", None, ""),
-            (f"{_('Version')}: {version}", "", None, ""),
-            (f"{_('Developer')}: 2boom", "", None, ""),
-            (f"{_('Modifier')}: Evg77734", "", None, ""),
-            (f"{_('Update from')}: Lululla", "", None, ""),
-            ("=" * 50, "", None, ""),
-            (_("Press OK or RED to return"), "", None, "")
-        ]
-        self["menu"].setList(info_items)
 
-        self["Redkey"].setText(_("Back"))
-        self["Greenkey"].setText("")
-        self["Yellowkey"].setText("")
-        self["Bluekey"].setText("")
+class CrashLogSettings(Panel, ConfigListScreen, Screen):
+    KIND = "config"
 
-        # Remap keys temporarily
-        self["shortcuts"].actions.update({
-            "ok": self.exit_info_mode,
-            "cancel": self.exit_info_mode,
-            "red": self.exit_info_mode,
-            "green": lambda: None,
-            "yellow": lambda: None,
-            "blue": lambda: None,
-            "info": lambda: None,
-            "up": lambda: None,
-            "down": lambda: None,
-        })
+    def __init__(self, session):
+        self.skin = buildSkin(self.KIND)
+        Screen.__init__(self, session)
+        self.session = session
+        self.setupPanel(_("Crashlog Viewer") + " - " + _("Settings"))
+        self["HelpWindow"] = Pixmap()
+        self.fields = [
+            (_("Look"), cfg.view),
+            (_("Text size of the lists"), cfg.text),
+            (_("Text size of the log"), cfg.log),
+            (_("Order"), cfg.sort),
+            (_("Files to show"), cfg.show),
+            (_("Ask before removing"), cfg.confirm),
+            (_("Look for updates when it opens"), updateSettings.notify)]
+        ConfigListScreen.__init__(self, [], session=session)
+        actions = self.colorActions()
+        actions.update({"ok": self.keyRight, "cancel": self.keyExit})
+        self["actions"] = ActionMap(
+            ["OkCancelActions", "ColorActions"], actions, -1)
+        self.before = cfg.view.value, cfg.text.value
+        self.onLayoutFinish.append(self.start)
 
-    def exit_info_mode(self):
-        if not self.in_info_mode:
-            return
-        self.in_info_mode = False
-        self.refresh_menu()
-        self["Redkey"].setText(self.original_red)
-        self["Greenkey"].setText(self.original_green)
-        self["Yellowkey"].setText(self.original_yellow)
-        self["Bluekey"].setText(self.original_blue)
-        self["shortcuts"].actions.update({
-            "ok": self.ok,
-            "cancel": self.exit,
-            "back": self.exit,
-            "red": self.exit,
-            "green": self.ok,
-            "yellow": self.yellow_key,
-            "blue": self.blue_key,
-            "info": self.info_key,
-            "up": self.page_up,
-            "down": self.page_down,
-        })
+    def start(self):
+        self["config"].setList(self.fields)
+        self.setKeys((_("Cancel"), self.keyExit), (_("Save"), self.save))
+        self.setHint(_("left / right: change"))
 
-    def exit(self):
-        if self.timer and self.timer.isActive():
-            self.timer.stop()
+    def save(self):
+        for unused, element in self.fields:
+            element.save()
+        configfile.save()
+        self.close(self.before != (cfg.view.value, cfg.text.value))
+
+    def keyExit(self):
+        for unused, element in self.fields:
+            element.cancel()
         self.close()
 
 
-class CrashLogView(Screen):
-    sz_w = getDesktop(0).size().width()
-    if sz_w == 1920:
-        skin = """
-        <screen name="CrashLogView" position="center,center" size="1920,1080" title="View Crashlog file">
-        <widget source="Redkey" render="Label" position="120,1000" size="345,45" zPosition="11" font="Regular; 28" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <widget source="Greenkey" render="Label" position="490,1000" size="345,45" zPosition="11" font="Regular; 28" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <eLabel backgroundColor="#00ff0000" position="120,1045" size="345,6" zPosition="12" />
-        <eLabel backgroundColor="#0000ff00" position="490,1045" size="345,6" zPosition="12" />
-        <widget name="text" position="20,80" size="1880,720" font="Console; 20" text="text" />
-        <widget name="text2" position="20,810" size="1880,180" font="Console; 22" foregroundColor="#ff0000" />
-        <eLabel position="20,800" size="1880,4" backgroundColor="#555555" zPosition="1" />
-        </screen>
-        """
-    elif sz_w == 2560:
-        skin = """
-        <screen name="CrashLogView" position="center,center" size="2560,1440" title="View Crashlog file">
-        <widget source="Redkey" render="Label" position="160,1330" size="460,60" zPosition="11" font="Regular; 36" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <widget source="Greenkey" render="Label" position="650,1330" size="460,60" zPosition="11" font="Regular; 36" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <eLabel backgroundColor="#00ff0000" position="160,1390" size="460,8" zPosition="12" />
-        <eLabel backgroundColor="#0000ff00" position="650,1390" size="460,8" zPosition="12" />
-        <widget name="text" position="30,100" size="2500,980" font="Console; 26" text="text" />
-        <widget name="text2" position="30,1090" size="2500,230" font="Console; 28" foregroundColor="#ff0000" />
-        <eLabel position="30,1080" size="2500,6" backgroundColor="#555555" zPosition="1" />
-        </screen>
-        """
-    else:
-        skin = """
-        <screen name="CrashLogView" position="center,center" size="1280,720" title="View Crashlog file">
-        <widget source="Redkey" render="Label" position="80,660" size="230,30" zPosition="11" font="Regular; 18" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <widget source="Greenkey" render="Label" position="330,660" size="230,30" zPosition="11" font="Regular; 18" valign="center" halign="center" backgroundColor="#050c101b" transparent="1" foregroundColor="white" />
-        <eLabel backgroundColor="#00ff0000" position="80,690" size="230,6" zPosition="12" />
-        <eLabel backgroundColor="#0000ff00" position="330,690" size="230,6" zPosition="12" />
-        <widget name="text" position="10,50" size="1260,480" font="Console; 12" text="text" />
-        <widget name="text2" position="10,540" size="1260,110" font="Console; 13" foregroundColor="#ff0000" />
-        <eLabel position="10,530" size="1260,2" backgroundColor="#555555" zPosition="1" />
-        </screen>
-        """
+class CrashLogView(Panel, Screen):
+    KIND = "text"
 
     def __init__(self, session, crashfile):
-        self.session = session
+        self.skin = buildSkin(self.KIND)
         Screen.__init__(self, session)
+        self.session = session
+        self.setupPanel(_("View Crashlog file: %s") % basename(crashfile))
         self.crashfile = crashfile
-        self.setTitle(_("View Crashlog file: %s") % basename(crashfile))
         self.current_view = "full"   # "full" or "error"
         self.full_text = ""
         self.error_text = ""
-
+        actions = self.colorActions()
+        actions.update({
+            "ok": self.close,
+            "cancel": self.close,
+            "up": self.page_up,
+            "down": self.page_down,
+            "left": self.page_up,
+            "right": self.page_down,
+        })
         self["actions"] = ActionMap(
             ["DirectionActions", "ColorActions", "OkCancelActions"],
-            {
-                "cancel": self.exit,
-                "ok": self.exit,
-                "red": self.exit,
-                "green": self.switch_view,
-                "up": self.page_up,
-                "down": self.page_down,
-                "left": self.page_up,
-                "right": self.page_down
-            }
-        )
-        self["Redkey"] = StaticText(_("Close"))
-        self["Greenkey"] = StaticText(_("Error Only"))
+            actions, -1)
         self["text"] = ScrollLabel("")
         self["text2"] = ScrollLabel("")
-        self.onLayoutFinish.append(self.load_log)
+        self.onLayoutFinish.append(self.start)
+
+    def start(self):
+        self.load_log()
+        self.showKeys()
+        self.setHint(_("up / down: page"))
+
+    def showKeys(self):
+        self.setKeys(
+            (_("Close"), self.close),
+            (_("Error Only") if self.current_view == "full"
+             else _("Full Log"), self.switch_view))
+
+    def visible_text(self):
+        return self["text" if self.current_view == "full" else "text2"]
 
     def page_up(self):
-        self["text"].pageUp()
-        self["text2"].pageUp()
+        self.visible_text().pageUp()
 
     def page_down(self):
-        self["text"].pageDown()
-        self["text2"].pageDown()
+        self.visible_text().pageDown()
 
     def switch_view(self):
-        if self.current_view == "full":
-            self.current_view = "error"
-            self["text"].hide()
-            self["text2"].show()
-            self["Greenkey"].setText(_("Full Log"))
-        else:
-            self.current_view = "full"
-            self["text"].show()
-            self["text2"].hide()
-            self["Greenkey"].setText(_("Error Only"))
-
-        self["text"].lastPage()
-        self["text2"].lastPage()
-
-    def exit(self):
-        self.close()
+        self.visible_text().hide()
+        self.current_view = "error" if self.current_view == "full" else "full"
+        self.visible_text().show()
+        self.visible_text().lastPage()
+        self.showKeys()
 
     def load_log(self):
         try:
@@ -563,11 +422,14 @@ class CrashLogView(Screen):
 
         self["text"].show()
         self["text2"].hide()
-        self["Greenkey"].setText(_("Error Only"))
 
 
 def main(session, **kwargs):
-    session.open(CrashLogScreen)
+    def closed(again=False):
+        if again:
+            session.openWithCallback(closed, CrashLogScreen)
+
+    session.openWithCallback(closed, CrashLogScreen)
 
 
 def Plugins(**kwargs):
